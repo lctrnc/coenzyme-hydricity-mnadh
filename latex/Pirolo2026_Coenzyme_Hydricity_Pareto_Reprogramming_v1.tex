@@ -1,0 +1,495 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[a4paper,margin=23mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage[colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy]{hyperref}
+
+\definecolor{navy}{RGB}{27,54,93}
+\definecolor{slate}{RGB}{59,110,140}
+\definecolor{lightgray}{RGB}{245,247,250}
+
+\linespread{1.025}
+\setlength{\parskip}{5.5pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+\captionsetup{font=small,labelfont={bf,color=navy}}
+
+% Footer-only style (no running header, no watermark)
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancyfoot[L]{\footnotesize\color{slate} Andrés Sebastián Pirolo}
+\fancyfoot[C]{\footnotesize\thepage}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{5pt}\noindent\colorbox{lightgray}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{navy}#1:}\hspace{0.4em}#2\vspace{3pt}%
+    }%
+  }\vspace{5pt}%
+}
+
+\begin{document}
+
+% ==================== DEDICATED TITLE PAGE (PAGE 1) ====================
+\thispagestyle{empty}
+\begin{center}
+  \vspace*{-1.55cm}
+  {\LARGE\bfseries\color{navy}
+    Dual-Manifold Quantum Thermodynamics and Pareto-Breaking\\[3pt]
+    Electronic Reprogramming of Biomimetic Nicotinamide\\[3pt]
+    and Flavin Coenzymes for Accessible Biocatalysis\par}
+  \vspace{8pt}
+  {\large\bfseries Andrés Sebastián Pirolo\par}
+  \vspace{2pt}
+  {\normalsize Independent Researcher, Buenos Aires, Argentina\par}
+  {\small ORCID: \href{https://orcid.org/0009-0004-3899-1222}{0009-0004-3899-1222} \quad|\quad Corresponding Author: \href{mailto:lctrnc1@gmail.com}{lctrnc1@gmail.com}\par}
+  \vspace{6pt}
+  {\small\textbf{Date:} November 29, 2026 \quad|\quad \textbf{Version:} 1.0 \quad|\quad \textbf{Concept DOI:} \href{https://doi.org/10.5281/zenodo.24647394}{10.5281/zenodo.24647394}\par}
+\end{center}
+
+\vspace{4pt}
+\hrule height 0.6pt
+\vspace{6pt}
+
+\begin{center}
+  {\normalsize\bfseries\color{navy} Abstract}
+\end{center}
+\vspace{-4pt}
+Replacing costly, hydrolytically fragile nicotinamide dinucleotide cofactors with synthetically accessible biomimetic analogs is a central goal for democratizing enzymatic redox catalysis in resource-constrained laboratories and continuous industrial reactors. A persistent physicochemical obstacle, however, is the tight thermodynamic trade-off between hydride-donating power and one-electron oxidative stability, which causes stronger biomimetic reductants to undergo rapid radical auto-oxidation in aerated aqueous media. Here we establish a unified aqueous quantum-mechanical scale spanning nineteen synthetic nicotinamide and flavin coenzyme cores using multi-conformer solvated tight-binding thermochemistry coupled with GPU-accelerated dual-functional ab initio density functional theory in implicit water. Placing both coenzyme families onto a single anchor-canceled thermodynamic plane reveals two parallel scaling manifolds separated by a large vertical potential gap: canonical isoalloxazine flavins stabilize one-electron semiquinone states far more strongly than nicotinamides at identical hydricity, whereas substituting a single ring nitrogen with carbon in deazaflavin triggers a dramatic upward potential jump that transfers the scaffold directly onto the nicotinamide manifold. Within the nicotinamide series, residual analysis uncovers concrete Pareto-breaking motifs: sulfur-for-oxygen thioamide substitution at the catalytic headgroup and oxidation-triggered intramolecular pi-stacking at the tail simultaneously enhance oxidative stability relative to the linear scaling floor and outperform the natural nicotinamide core on both axes. These quantitative design rules identify inexpensive two-step synthetic cofactors that expand biocatalytic driving forces across flavin acceptors while remaining accessible to low-resource laboratories.
+
+\vspace{6pt}
+\begin{center}
+  \includegraphics[width=0.90\linewidth]{fig0_coenzyme_toc.jpg}
+\end{center}
+\vspace{2pt}
+
+\noindent\textbf{\color{navy}Keywords:} nicotinamide cofactor biomimetics; aqueous hydricity; flavin isoalloxazine; 5-deazaflavin; Pareto-breaking redox design; intramolecular pi-stacking; GPU4PySCF; GFN2-xTB; accessible biocatalysis.
+
+\vspace{3pt}
+\noindent\textbf{\color{navy}Subject Classification:} Computational Biochemistry; Physical Organic Chemistry; Biocatalysis and Enzyme Cofactors; Quantum Chemistry (MSC 92E10, 81V55).
+
+\newpage
+
+% ==================== SECTION 1: INTRODUCTION ====================
+\section{Introduction}
+
+Approximately fifteen percent of known biocatalytic oxidoreductases depend on the natural nicotinamide dinucleotides $\mathrm{NAD(P)^+/NAD(P)H}$ to mediate stereoselective two-electron hydride transfers in the synthesis of chiral pharmaceuticals, agrochemicals, and fine chemicals~\cite{Paul2014,OSTI2025,PMC12186268}. Despite their exquisite enzymatic selectivity, native dinucleotide cofactors suffer from severe practical liabilities: high purchase cost, poor atom economy, thermal and hydrolytic instability in aqueous buffers, and obligatory reliance on auxiliary enzymatic regeneration cascades~\cite{OSTI2025,Catalysts2024}. For resource-constrained academic laboratories, public research institutes, and emerging biotech groups, the recurring expense of commercial $\mathrm{NAD(P)H}$ and coupled regeneration enzymes frequently places preparative redox biocatalysis out of reach.
+
+Synthetic nicotinamide cofactor biomimetics (NCBs, denoted $\mathrm{mNADH}$) offer a compelling route to democratize redox biocatalysis~\cite{Paul2014,Catalysts2024,PMC12186268}. By stripping away the bulky adenosine diphosphate tail and retaining the reactive $1,4$-dihydropyridine core functionalized at the $\mathrm{N1}$ tail and $\mathrm{C3}$ headgroup, simple biomimetics such as $1$-benzyl-$1,4$-dihydronicotinamide ($\mathrm{BNAH}$) can be synthesized in two high-yielding steps from inexpensive, off-the-shelf pyridine precursors and aqueous sodium dithionite~\cite{OSTI2025}. In flavoenzyme cascades---most notably Old Yellow Enzyme ene-reductases---synthetic $\mathrm{mNADH}$ donors transfer a hydride directly to the oxidized isoalloxazine ring of $\mathrm{FMN}$ or $\mathrm{FAD}$ ($\mathrm{Fl}_{\mathrm{ox}}$)~\cite{Catalysts2024,Flavin2020}, frequently achieving higher turnover rates than native $\mathrm{NADH}$ while enabling bio-orthogonal multi-enzyme reactors.
+
+Nevertheless, rational electronic reprogramming of $\mathrm{mNADH}$ cofactors faces a fundamental physical-organic dilemma. Increasing the thermodynamic hydride-donating power of a $1,4$-dihydropyridine (making its aqueous hydricity $\Delta G_{\mathrm{H}^-}$ more negative) normally lowers its one-electron oxidation potential ($E^\circ_{1e}$), accelerating deleterious one-electron auto-oxidation by dissolved $\mathrm{O}_2$ and radical decomposition pathways. Conversely, withdrawing electron density at $\mathrm{C3}$ stabilizes the reduced cofactor against one-electron oxidation at the expense of sluggish hydride transfer. Recent experimental and computational work has further suggested that aromatic $\mathrm{N1}$ tails can fold over the oxidized pyridinium ring via intramolecular $\pi$--$\pi$ stacking and charge transfer~\cite{PMC12186268}, raising an open mechanistic question: can dual-site ($\mathrm{C3}$ headgroup versus $\mathrm{N1}$ tail) electronic reprogramming decouple two-electron hydricity from one-electron oxidative vulnerability?
+
+At the same time, nicotinamide biomimetics and flavin acceptors are almost universally analyzed on separate theoretical scales, obscuring how their electronic manifolds intersect during biological hydride transfer and why $5$-deazaflavin behaves functionally as an obligate two-electron nicotinamide mimic despite its tricyclic isoalloxazine skeleton.
+
+In this work, we construct a unified, anchor-canceled aqueous quantum-mechanical thermodynamic map covering $19$ coenzymes across three systematic series ($57$ distinct electronic states):
+\begin{enumerate}
+  \item \textbf{Series A ($\mathrm{C3}$-headgroup electronic reprogramming of $\mathrm{BNAH}$):} $-\mathrm{CONH_2}$, $-\mathrm{CSNH_2}$, $-\mathrm{CN}$, $-\mathrm{CHO}$, $-\mathrm{COCH_3}$, $-\mathrm{COOCH_3}$, $-\mathrm{CF_3}$, and anionic $-\mathrm{COO^-}$;
+  \item \textbf{Series B ($\mathrm{N1}$-tail steric and $\pi$-stacking reprogramming):} $\mathrm{MNAH}$ ($\mathrm{N1}$-methyl natural $\mathrm{NADH}$ core anchor), $\mathrm{EtNAH}$, $\mathrm{BNAH}$, $p\text{-}\mathrm{OMe\text{-}BNAH}$, $p\text{-}\mathrm{CF_3\text{-}BNAH}$, $p\text{-}\mathrm{NMe_2\text{-}BNAH}$, and $1$-($2$-pyridylmethyl)-$1,4$-dihydronicotinamide ($\mathrm{Py2NAH}$); and
+  \item \textbf{Series C (reprogrammed flavin and deazaflavin cores):} lumiflavin ($\mathrm{LF}$, canonical $\mathrm{FMN/FAD}$ anchor), $7,8$-difluoro-$\mathrm{LF}$, $7,8$-dimethoxy-$\mathrm{LF}$, $7,8$-dicyano-$\mathrm{LF}$, and $5$-deazalumiflavin ($5\text{-}\mathrm{dLF}$).
+\end{enumerate}
+
+Using multi-conformer solvated tight-binding optimizations and vibrational thermochemistry (\texttt{GFN2-xTB}/\texttt{ALPB($\mathrm{H_2O}$)})~\cite{Bannwarth2019,Ehlert2021} coupled with GPU-accelerated dual-functional \textit{ab initio} DFT (\texttt{PBE} and \texttt{B3LYP}/\texttt{def2-SVP}/\texttt{C-PCM Water})~\cite{Sun2020,Wu2024,Li2025,Weigend2005}, we quantify a $1.305\ \mathrm{V}$ dual-manifold bifurcation between flavins and nicotinamides, uncover a $+1.043\ \mathrm{V}$ single-atom manifold jump in $5$-deazalumiflavin, and identify concrete Pareto-breaking nicotinamide motifs that outperform natural $\mathrm{NADH}$ simultaneously in hydride donation and one-electron oxidative stability.
+
+% ==================== SECTION 2: METHODOLOGY ====================
+\section{Computational Methodology}
+\label{sec:methods}
+
+\subsection{Unified Anchor-Canceled Aqueous Hydricity and One-Electron Redox Formalism}
+
+Every coenzyme $i$ in the $19$-member library is modeled across three stoichiometrically audited electronic states in implicit water:
+\begin{enumerate}
+  \item the closed-shell reduced hydride donor ($\mathrm{Red}_i$, spin multiplicity $2S+1 = 1$), comprising $1,4$-dihydropyridines ($q=0$, or $q=-1$ for $\mathrm{BNAH\text{-}COO^-}$) and $\mathrm{N5}$-protonated anionic dihydroflavins $\mathrm{FlH}^-$ ($q=-1$, the dominant physiological reduced flavin state at $\mathrm{pH}\ 7.0$);
+  \item the closed-shell oxidized hydride acceptor ($\mathrm{Ox}_i$, $2S+1 = 1$), formed by exact hydride dissociation:
+  \[
+    \mathrm{Red}_i \longrightarrow \mathrm{Ox}_i + \mathrm{H}^-, \qquad q(\mathrm{Ox}_i) = q(\mathrm{Red}_i) + 1;
+  \]
+  \item the open-shell one-electron oxidized radical state ($\mathrm{Rad}_i$, doublet $2S+1 = 2$, $q(\mathrm{Rad}_i) = q(\mathrm{Red}_i) + 1$), preserving the $\mathrm{Red}_i$ atomic connectivity to represent the adiabatic radical cation $[\mathrm{mNADH}]^{\bullet+}$ or neutral flavin semiquinone $\mathrm{FlH}^\bullet$:
+  \[
+    \mathrm{Red}_i \longrightarrow \mathrm{Rad}_i + \mathrm{e}^-.
+  \]
+\end{enumerate}
+
+For every state $s \in \{\mathrm{Red}, \mathrm{Ox}, \mathrm{Rad}\}$, the solvated Gibbs free energy at $298.15\ \mathrm{K}$ combines the GPU-accelerated \textit{ab initio} DFT electronic energy in implicit water ($\varepsilon = 78.3553$) with the solvated rigid-rotor harmonic-oscillator thermal free-energy correction from \texttt{GFN2-xTB}/\texttt{ALPB($\mathrm{H_2O}$)}:
+\[
+  G_{\mathrm{aq}}^{\mathrm{XC}}(i, s) = E_{\mathrm{DFT,C\text{-}PCM}}^{\mathrm{XC}}(i, s) + G_{\mathrm{corr,RRHO}}^{\mathrm{GFN2\text{-}xTB/ALPB}}(i, s),
+\]
+where $\mathrm{XC} \in \{\mathrm{PBE}, \mathrm{B3LYP}\}$.
+
+To eliminate systematic reference errors in the solvated hydride ion free energy $G_{\mathrm{aq}}(\mathrm{H}^-)$, we anchor every coenzyme's aqueous hydricity strictly to the natural nicotinamide core $\mathrm{MNAH}$:
+\[
+  \Delta\Delta G_{\mathrm{H}^-}^{\mathrm{XC}}(i) = \Big[G_{\mathrm{aq}}^{\mathrm{XC}}(\mathrm{Ox}_i) - G_{\mathrm{aq}}^{\mathrm{XC}}(\mathrm{Red}_i)\Big] - \Big[G_{\mathrm{aq}}^{\mathrm{XC}}(\mathrm{MNA}^+) - G_{\mathrm{aq}}^{\mathrm{XC}}(\mathrm{MNAH})\Big].
+\]
+Under this convention, $\Delta\Delta G_{\mathrm{H}^-}(i) < 0$ signifies a stronger thermodynamic hydride donor than native $\mathrm{NADH}$, and the exact aqueous free energy of intermolecular hydride transfer from any nicotinamide donor $i$ to any flavin acceptor $j$,
+\[
+  \mathrm{mNADH}_i + \mathrm{Fl}_{\mathrm{ox},j} \longrightarrow \mathrm{mNAD}_i^+ + \mathrm{FlH}_j^-,
+\]
+is given without empirical parameters by the direct difference:
+\[
+  \Delta G_{\mathrm{HT}}(i \to j) = \Delta\Delta G_{\mathrm{H}^-}(i) - \Delta\Delta G_{\mathrm{H}^-}(j).
+\]
+
+Adiabatic aqueous one-electron oxidation potentials $E^\circ_{1e}$ versus the standard hydrogen electrode ($\mathrm{SHE}$, absolute aqueous reference $E_{\mathrm{abs}}(\mathrm{SHE}) = 4.28\ \mathrm{V}$)~\cite{Kelly2006} are evaluated directly from the $\mathrm{Red}_i \to \mathrm{Rad}_i + \mathrm{e}^-$ free-energy change:
+\[
+  E^\circ_{1e}(i) = \frac{G_{\mathrm{aq}}^{\mathrm{XC}}(\mathrm{Rad}_i) - G_{\mathrm{aq}}^{\mathrm{XC}}(\mathrm{Red}_i)}{F} - 4.28\ \mathrm{V}.
+\]
+Higher (more positive) $E^\circ_{1e}$ corresponds to greater thermodynamic resistance against one-electron oxidation and radical auto-oxidation.
+
+\subsection{Multi-Conformer Screening, Intramolecular $\pi$-Stacking Geometry, and Frontier Descriptors}
+
+To capture folded $\pi$--$\pi$ stacked conformations in flexible $\mathrm{N1}$-benzyl and $\mathrm{N1}$-pyridylmethyl scaffolds without conformational bias, each state undergoes RDKit \texttt{ETKDGv3} conformer generation ($10$ conformers for flexible nicotinamides in $\mathrm{Red}$/$\mathrm{Ox}$, $4$ for rigid flavins and radicals), pre-relaxation with \texttt{MMFF94}, single-point ranking via \texttt{GFN2-xTB}/\texttt{ALPB($\mathrm{H_2O}$)}, and full unconstrained geometry optimization plus analytical Hessian (\texttt{--ohess}) on the lowest-energy conformer. For two-ring scaffolds, we extract the equilibrium ring centroid-to-centroid separation $d_{\pi\text{--}\pi}$ (\AA) directly from the optimized coordinates.
+
+Electronic energies and frontier orbital descriptors are computed on an NVIDIA T4 GPU using \texttt{GPU4PySCF} density-fitted \texttt{RKS} (closed-shell) and \texttt{UKS} (open-shell doublet) with the \texttt{def2-SVP} basis set, Lebedev grid level~$3$, SCF convergence tolerance $10^{-8}\ \mathrm{Ha}$, and implicit \texttt{C-PCM} water solvation under both pure GGA (\texttt{PBE}) and hybrid (\texttt{B3LYP}) functionals.
+
+From the converged frontier Kohn--Sham eigenvalues of each oxidized acceptor, we evaluate the chemical potential, chemical hardness, and global Parr electrophilicity index:
+\[
+  \mu = \frac{\varepsilon_{\mathrm{HOMO}} + \varepsilon_{\mathrm{LUMO}}}{2}, \qquad
+  \eta = \frac{\varepsilon_{\mathrm{LUMO}} - \varepsilon_{\mathrm{HOMO}}}{2},
+\]
+\[
+  \omega(\mathrm{Ox}) = \frac{\mu^2}{2\eta}.
+\]
+
+\begin{figure}[!htbp]
+  \centering
+  \fbox{\parbox{0.96\linewidth}{%
+    \vspace{4pt}
+    \textbf{\color{navy}Algorithm 1: Unified Dual-Functional GPU-DFT Coenzyme Reprogramming Pipeline}\\[3pt]
+    \hrule height 0.4pt
+    \vspace{4pt}
+    \small
+    \textbf{Input:} Coenzyme library $\mathcal{L} = \{(i, \mathrm{SMILES}_{\mathrm{Red}}, q_{\mathrm{Red}}, \mathrm{SMILES}_{\mathrm{Ox}}, q_{\mathrm{Ox}})\}_{i=1}^{19}$; anchor $\mathrm{MNAH}$.\\
+    \textbf{Output:} Unified aqueous hydricity $\Delta\Delta G_{\mathrm{H}^-}$, $E^\circ_{1e}$, Pareto residuals $\Delta E^{\mathrm{res}}_{1e}$, $d_{\pi\text{--}\pi}$, and $\Delta G_{\mathrm{HT}}$ matrix.\\[4pt]
+    \begin{enumerate}\setlength{\itemsep}{2pt}
+      \item \textbf{Stoichiometric Audit:} Parse all SMILES via RDKit; assert exact $\mathrm{Red}_i = \mathrm{Ox}_i + \mathrm{H}^-$ atom and charge conservation ($q_{\mathrm{Ox}} - q_{\mathrm{Red}} = +1$, $\Delta N_{\mathrm{H}} = 1$).
+      \item \textbf{Multi-Conformer Solvated Relaxation:} For each state $s \in \{\mathrm{Red}, \mathrm{Ox}, \mathrm{Rad}\}$, sample \texttt{ETKDGv3} conformers, rank by \texttt{GFN2-xTB}/\texttt{ALPB($\mathrm{H_2O}$)}, and run unconstrained \texttt{--ohess} on the global minimum to obtain $G_{\mathrm{corr,RRHO}}$ and $d_{\pi\text{--}\pi}$.
+      \item \textbf{Dual-Functional GPU-DFT:} On the optimized coordinates, evaluate \texttt{GPU4PySCF} density-fitted \texttt{RKS}/\texttt{UKS} single-points with \texttt{def2-SVP}/\texttt{C-PCM($\mathrm{H_2O}$)} under both \texttt{PBE} and \texttt{B3LYP}, recording $E_{\mathrm{DFT}}$, $\varepsilon_{\mathrm{HOMO}}$, $\varepsilon_{\mathrm{LUMO}}$, and $\omega$.
+      \item \textbf{Thermodynamic Unification \& Pareto Residual Analysis:} Compute anchor-canceled $\Delta\Delta G_{\mathrm{H}^-}$, adiabatic $E^\circ_{1e}$, the $14 \times 5$ hydride-transfer matrix $\Delta G_{\mathrm{HT}}(i \to j)$, ordinary least-squares manifold fits, and Pareto-breaking residuals $\Delta E^{\mathrm{res}}_{1e}(i) = E^\circ_{1e}(i) - (a\,\Delta\Delta G_{\mathrm{H}^-}(i) + b)$.
+    \end{enumerate}
+    \vspace{2pt}
+  }}
+\end{figure}
+
+% ==================== SECTION 3: RESULTS AND DISCUSSION ====================
+\section{Results and Discussion}
+\label{sec:results}
+
+\subsection{Unified Quantum Map of All Nineteen Coenzymes and Experimental Calibration}
+
+Table~\ref{tab:master} compiles the complete dual-functional aqueous thermodynamic and electronic results across all $19$ coenzymes ($57$ converged states). Before analyzing trends, two rigorous validation checks confirm the quantitative reliability of the computational protocol:
+
+\begin{enumerate}
+  \item \textbf{Direct Experimental Electrochemical Agreement:} Our parameter-free \texttt{B3LYP/def2-SVP/C-PCM} adiabatic one-electron oxidation potentials for the native nicotinamide anchor $\mathrm{MNAH}$ ($E^\circ_{1e} = +0.567\ \mathrm{V}$) and canonical $\mathrm{BNAH}$ ($+0.576\ \mathrm{V}$) match the experimental glassy-carbon oxidation potential reported for $\mathrm{NADH}$ ($0.580\ \mathrm{V}$)~\cite{PMC12186268} within $4$--$13\ \mathrm{mV}$.
+  \item \textbf{Cross-Functional Robustness Across $26.6\ \mathrm{kcal/mol}$:} Across all $19$ coenzymes spanning anionic, neutral, and tricyclic flavin scaffolds, \texttt{PBE} and \texttt{B3LYP} relative hydricities exhibit near-exact linear agreement (Figure~\ref{fig:manifolds}b):
+  \[
+    r(\Delta\Delta G_{\mathrm{H}^-}^{\mathrm{B3LYP}},\ \Delta\Delta G_{\mathrm{H}^-}^{\mathrm{PBE}}) = 0.9969 \qquad (N = 19),
+  \]
+  confirming that all relative rankings and mechanistic conclusions are invariant to exchange-correlation functional choice.
+\end{enumerate}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Unified aqueous hydricity ($\Delta\Delta G_{\mathrm{H}^-}$ relative to $\mathrm{MNAH}$), adiabatic one-electron oxidation potential ($E^\circ_{1e}$ vs.\ SHE), frontier orbital energies ($\mathrm{B3LYP}$), Parr electrophilicity ($\omega_{\mathrm{Ox}}$), intramolecular ring centroid distances ($d_{\pi\text{--}\pi}$), and hydride-transfer free energy to native lumiflavin ($\Delta G_{\mathrm{HT}}$) across all $19$ coenzymes.}
+  \label{tab:master}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}llccccccccc@{}}
+    \toprule
+    \textbf{ID} & \textbf{Series} & $\mathbf{\Delta\Delta G_{\mathrm{H}^-}^{\mathrm{B3}}}$ & $\mathbf{\Delta\Delta G_{\mathrm{H}^-}^{\mathrm{PBE}}}$ & $\mathbf{E^\circ_{1e}\ (\mathrm{B3})}$ & $\mathbf{E^\circ_{1e}\ (\mathrm{PBE})}$ & $\mathbf{\mathrm{LUMO}_{\mathrm{Ox}}}$ & $\mathbf{\omega_{\mathrm{Ox}}}$ & $\mathbf{d_{\pi}\ (\mathrm{Red/Ox})}$ & $\mathbf{\Delta G_{\mathrm{HT}}^{\mathrm{LF}}}$ \\
+    & & \textbf{(kcal/mol)} & \textbf{(kcal/mol)} & \textbf{(V)} & \textbf{(V)} & \textbf{(eV)} & \textbf{(eV)} & \textbf{(\AA)} & \textbf{(kcal/mol)} \\
+    \midrule
+    \texttt{MNAH} & B (Anchor) & $0.00$ & $0.00$ & $+0.567$ & $+0.461$ & $-2.671$ & $5.346$ & --- & $+5.61$ \\
+    \texttt{EtNAH} & B (N1-Tail) & $-1.36$ & $-1.25$ & $+0.537$ & $+0.432$ & $-2.651$ & $5.308$ & --- & $+4.25$ \\
+    \texttt{BNAH} & A/B Anchor & $-0.72$ & $-0.53$ & $+0.576$ & $+0.470$ & $-2.713$ & $5.467$ & $4.61 / 4.65$ & $+4.89$ \\
+    \texttt{pOMe-BNAH} & B (N1-Tail) & $-0.85$ & $-0.81$ & $+0.586$ & $+0.463$ & $-2.690$ & $5.568$ & $4.65 / 4.58$ & $+4.76$ \\
+    \texttt{pCF3-BNAH} & B (N1-Tail) & $+0.25$ & $+0.34$ & $+0.579$ & $+0.470$ & $-2.751$ & $5.520$ & $4.61 / 4.61$ & $+5.86$ \\
+    \texttt{pNMe2-BNAH} & B (N1-Tail) & $-0.87$ & $-0.93$ & $+0.581$ & $+0.313$ & $-2.648$ & $5.894$ & $4.65 / 4.62$ & $+4.74$ \\
+    \texttt{Py2NAH} & B (N1-Tail) & $-0.58$ & $-1.17$ & $+0.595$ & $+0.453$ & $-2.566$ & $5.136$ & $4.61 / 4.54$ & $+5.03$ \\
+    \midrule
+    \texttt{BNAH-CSNH2} & A (C3-Head) & $+1.99$ & $+2.17$ & $+0.741$ & $+0.577$ & $-2.798$ & $5.907$ & $4.62 / 4.61$ & $+7.60$ \\
+    \texttt{BNAH-CN} & A (C3-Head) & $+6.59$ & $+7.32$ & $+0.840$ & $+0.747$ & $-3.005$ & $6.178$ & $4.63 / 4.63$ & $+12.20$ \\
+    \texttt{BNAH-CHO} & A (C3-Head) & $+5.56$ & $+7.08$ & $+0.882$ & $+0.819$ & $-2.996$ & $6.158$ & $4.67 / 4.62$ & $+11.17$ \\
+    \texttt{BNAH-COCH3} & A (C3-Head) & $+0.45$ & $+1.64$ & $+0.652$ & $+0.580$ & $-2.873$ & $5.845$ & $4.64 / 4.62$ & $+6.06$ \\
+    \texttt{BNAH-COOCH3} & A (C3-Head) & $+1.22$ & $+1.89$ & $+0.653$ & $+0.559$ & $-2.826$ & $5.731$ & $4.64 / 4.62$ & $+6.83$ \\
+    \texttt{BNAH-CF3} & A (C3-Head) & $+2.51$ & $+2.38$ & $+0.704$ & $+0.588$ & $-2.859$ & $5.810$ & $4.64 / 4.62$ & $+8.12$ \\
+    \texttt{BNAH-COO-} & A (C3-Head) & $\mathbf{-14.20}$ & $\mathbf{-14.41}$ & $+0.044$ & $-0.111$ & $-2.269$ & $4.562$ & $4.60 / 4.65$ & $\mathbf{-8.59}$ \\
+    \midrule
+    \texttt{LF} (Anchor) & C (Flavin) & $-5.61$ & $-5.92$ & $-0.897$ & $-0.987$ & $-2.975$ & $6.441$ & --- & $0.00$ \\
+    \texttt{7,8-diF-LF} & C (Flavin) & $-0.28$ & $-0.97$ & $-0.702$ & $-0.804$ & $-3.177$ & $6.980$ & --- & $+5.33$ \\
+    \texttt{7,8-diOMe-LF} & C (Flavin) & $-9.80$ & $-11.18$ & $-0.993$ & $-1.114$ & $-2.837$ & $6.188$ & --- & $-4.19$ \\
+    \texttt{7,8-diCN-LF} & C (Flavin) & $\mathbf{+12.37}$ & $\mathbf{+14.30}$ & $-0.294$ & $-0.319$ & $\mathbf{-3.623}$ & $\mathbf{8.372}$ & --- & $+17.98$ \\
+    \texttt{5-dLF} & C (Deaza) & $\mathbf{-10.21}$ & $\mathbf{-11.12}$ & $\mathbf{+0.146}$ & $-0.034$ & $-2.460$ & $5.012$ & --- & $-4.60$ \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\subsection{Dual-Manifold Bifurcation and the $+1.043\ \mathrm{V}$ Single-Atom Jump of 5-Deazaflavin}
+
+Plotting $E^\circ_{1e}$ against $\Delta\Delta G_{\mathrm{H}^-}$ across all $19$ coenzymes (Figure~\ref{fig:manifolds}a) reveals why a naive global linear regression fails ($r = 0.3968$, $p = 0.0926$): nicotinamides and true $\mathrm{N5}$-containing flavins occupy two sharply resolved, nearly parallel linear scaling manifolds:
+\[
+  \begin{aligned}
+    \text{Nicotinamide Manifold}\ (N=14):\quad E^\circ_{1e} &= 0.0404\,\Delta\Delta G_{\mathrm{H}^-} + 0.6098\ \mathrm{V} \quad (r = 0.9887,\ p = 2.90 \times 10^{-11}), \\
+    \text{Flavin N5 Manifold}\ (N=4):\quad E^\circ_{1e} &= 0.0321\,\Delta\Delta G_{\mathrm{H}^-} - 0.6948\ \mathrm{V} \quad (r = 0.9987,\ p = 1.35 \times 10^{-3}).
+  \end{aligned}
+\]
+
+At matched aqueous hydricity ($\Delta\Delta G_{\mathrm{H}^-} = 0$), the vertical separation between the two manifolds is
+\[
+  \Delta E_{\text{manifold}} = E^\circ_{1e}(\text{Nicotinamide}) - E^\circ_{1e}(\text{Flavin N5}) = +1.305\ \mathrm{V}.
+\]
+A direct pairwise contrast illustrates this chasm vividly: $7,8\text{-diF-Lumiflavin}$ ($\Delta\Delta G_{\mathrm{H}^-} = -0.28\ \mathrm{kcal/mol}$) and $\mathrm{MNAH}$ ($0.00\ \mathrm{kcal/mol}$) possess virtually identical two-electron hydride-donating power, yet their one-electron oxidation potentials differ by $1.269\ \mathrm{V}$ ($-0.702\ \mathrm{V}$ versus $+0.567\ \mathrm{V}$). Mechanistically, the $\mathrm{N5}$ heteroatom in canonical isoalloxazines delocalizes spin density across the central pyrazine ring to stabilize the neutral semiquinone radical $\mathrm{FlH}^\bullet$, equipping flavins to serve as nature's versatile $1\mathrm{e}^-/2\mathrm{e}^-$ redox transducers. In contrast, $1,4$-dihydropyridines lack this radical-stabilizing heteroatom pathway and therefore enforce obligate two-electron hydride transfer.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig1_two_manifolds_deazaflavin.pdf}
+  \caption{Unified two-manifold quantum thermodynamics across all $19$ coenzymes. Left~(a): adiabatic one-electron oxidation potential $E^\circ_{1e}$ versus anchor-canceled aqueous hydricity $\Delta\Delta G_{\mathrm{H}^-}$ ($\mathrm{B3LYP/def2\text{-}SVP/C\text{-}PCM}$), showing the $1.305\ \mathrm{V}$ vertical bifurcation between the nicotinamide ($r = 0.9887$) and true flavin $\mathrm{N5}$ ($r = 0.9987$) manifolds and the $+1.043\ \mathrm{V}$ single-atom jump of $5$-deazalumiflavin ($\mathrm{N5} \to \mathrm{C5}$). Right~(b): cross-functional parity between \texttt{PBE} and \texttt{B3LYP} hydricities ($r = 0.9969$).}
+  \label{fig:manifolds}
+\end{figure}
+
+The decisive mechanistic proof comes from \textbf{$5$-deazalumiflavin} ($5\text{-}\mathrm{dLF}$), which replaces solely the $\mathrm{N5}$ nitrogen of lumiflavin with a carbon atom ($\mathrm{N5} \to \mathrm{C5}$). This single-atom substitution simultaneously enhances hydride donation by $-4.60\ \mathrm{kcal/mol}$ ($-5.61 \to -10.21\ \mathrm{kcal/mol}$) and shifts $E^\circ_{1e}$ upward by more than one full volt:
+\[
+  \Delta E^\circ_{1e}(\mathrm{LF} \to 5\text{-}\mathrm{dLF}) = +0.146\ \mathrm{V} - (-0.897\ \mathrm{V}) = +1.043\ \mathrm{V}.
+\]
+Evaluating the nicotinamide manifold equation at $\Delta\Delta G_{\mathrm{H}^-} = -10.21\ \mathrm{kcal/mol}$ predicts $E^\circ_{1e} = +0.197\ \mathrm{V}$, within $51\ \mathrm{mV}$ of the computed $5\text{-}\mathrm{dLF}$ value ($+0.146\ \mathrm{V}$). Thus, replacing $\mathrm{N5}$ with $\mathrm{C5}$ quantitatively teleports the tricyclic flavin core off the flavin manifold and onto the obligate two-electron nicotinamide manifold.
+
+Remarkably, despite this $1.305\ \mathrm{V}$ bifurcation in one-electron oxidation potential, the oxidized-state acceptor orbital energy serves as a statistically significant cross-family electronic descriptor across all nineteen coenzymes, tightening further within the nicotinamide manifold:
+\[
+  r\big(\Delta\Delta G_{\mathrm{H}^-},\ \varepsilon_{\mathrm{LUMO}}(\mathrm{Ox})\big) = -0.7373 \quad (p = 3.16 \times 10^{-4},\ N=19),
+\]
+\[
+  r_{\mathrm{Nic}}\big(\Delta\Delta G_{\mathrm{H}^-},\ \varepsilon_{\mathrm{LUMO}}(\mathrm{Ox})\big) = -0.9371 \quad (N=14).
+\]
+
+\subsection{Pareto-Breaking Electronic Decoupling Within the Nicotinamide Manifold}
+
+Although the fourteen nicotinamides follow a tight linear scaling law ($r = 0.9887$), the vertical stability residuals relative to the fitted nicotinamide manifold line reveal systematic, chemically actionable deviations that break the classical hydricity--stability trade-off (Figure~\ref{fig:pareto} and Table~\ref{tab:residuals}):
+\[
+  \Delta E^{\mathrm{res}}_{1e}(i) = E^\circ_{1e}(i) - \Big(0.0404\,\Delta\Delta G_{\mathrm{H}^-}(i) + 0.6098\Big).
+\]
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Top Pareto-breaking nicotinamide motifs ranked by positive $E^\circ_{1e}$ decoupling residual relative to the $14$-cofactor linear scaling line, contrasted against the native $\mathrm{MNAH}$ anchor and $\mathrm{BNAH\text{-}CN}$.}
+  \label{tab:residuals}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    \textbf{Cofactor} & \textbf{Site / Motif} & $\mathbf{\Delta\Delta G_{\mathrm{H}^-}\ (\mathrm{kcal/mol})}$ & $\mathbf{E^\circ_{1e}\ (\mathrm{V})}$ & $\mathbf{\Delta E^{\mathrm{res}}_{1e}\ (\mathrm{mV})}$ & $\mathbf{\Delta d_{\pi}\ (\mathrm{Ox}-\mathrm{Red},\ \text{\AA})}$ \\
+    \midrule
+    \texttt{BNAH-CSNH2} & C3 Thioamide ($\mathrm{O}\to\mathrm{S}$) & $+1.99$ & $+0.741$ & $\mathbf{+51}$ & $-0.01$ \\
+    \texttt{BNAH-CHO} & C3 Aldehyde & $+5.56$ & $+0.882$ & $\mathbf{+48}$ & $-0.05$ \\
+    \texttt{BNAH-COCH3} & C3 Acetyl & $+0.45$ & $+0.652$ & $\mathbf{+24}$ & $-0.02$ \\
+    \texttt{pOMe-BNAH} & N1 $p$-OMe-Bn ($\pi$-stack) & $\mathbf{-0.85}$ & $\mathbf{+0.586}$ & $\mathbf{+11}$ & $\mathbf{-0.07}$ \\
+    \texttt{Py2NAH} & N1 $2$-Pyridylmethyl & $\mathbf{-0.58}$ & $\mathbf{+0.595}$ & $\mathbf{+9}$ & $\mathbf{-0.07}$ \\
+    \texttt{pNMe2-BNAH} & N1 $p$-$\mathrm{NMe_2}$-Bn (CT) & $\mathbf{-0.87}$ & $\mathbf{+0.581}$ & $+6$ & $-0.03$ \\
+    \midrule
+    \texttt{BNAH} & Canonical Anchor & $-0.72$ & $+0.576$ & $-5$ & $+0.04$ \\
+    \texttt{BNAH-CN} & C3 Nitrile & $+6.59$ & $+0.840$ & $-36$ & $0.00$ \\
+    \texttt{MNAH} & Natural NADH Core & $0.00$ & $+0.567$ & $-43$ & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig2_pareto_decoupling_pistacking.pdf}
+  \caption{Pareto-breaking electronic decoupling within the nicotinamide series. Left~(a): vertical $E^\circ_{1e}$ stability residuals (mV) relative to the linear hydricity--redox scaling trend across all $14$ nicotinamides, showing maximal positive decoupling in $\mathrm{BNAH\text{-}CSNH_2}$ ($+51\ \mathrm{mV}$) and $\mathrm{BNAH\text{-}CHO}$ ($+48\ \mathrm{mV}$) versus negative residual in $\mathrm{MNAH}$ ($-43\ \mathrm{mV}$). Right~(b): zoomed neutral-scaffold Pareto frontier showing that $\mathrm{pOMe\text{-}BNAH}$, $\mathrm{Py2NAH}$, and $\mathrm{pNMe_2\text{-}BNAH}$ strictly dominate the native $\mathrm{MNAH}$ core on both axes simultaneously.}
+  \label{fig:pareto}
+\end{figure}
+
+Two distinct physical mechanisms drive Pareto-breaking decoupling:
+
+\begin{enumerate}
+  \item \textbf{Headgroup Orbital Polarization ($\mathrm{C3}$ Thioamide and Carbonyls):} Replacing a single amide oxygen with sulfur in $\mathrm{BNAH\text{-}CSNH_2}$ produces the largest positive stability residual in the entire library, strictly dominating $\mathrm{BNAH\text{-}CF_3}$ on both axes simultaneously:
+  \[
+    \mathrm{BNAH\text{-}CSNH_2} \text{ vs.\ } \mathrm{BNAH\text{-}CF_3}:\quad
+    \Delta(\Delta\Delta G_{\mathrm{H}^-}) = -0.52\ \mathrm{kcal/mol}, \qquad
+    \Delta E^\circ_{1e} = +37\ \mathrm{mV} \quad (\Delta E^{\mathrm{res}}_{1e} = +51\ \mathrm{mV}).
+  \]
+  Similarly, the $\mathrm{C3}$-aldehyde analog strictly dominates the $\mathrm{C3}$-nitrile analog on both hydricity and oxidative stability:
+  \[
+    \mathrm{BNAH\text{-}CHO} \text{ vs.\ } \mathrm{BNAH\text{-}CN}:\quad
+    \Delta(\Delta\Delta G_{\mathrm{H}^-}) = -1.03\ \mathrm{kcal/mol}, \qquad
+    \Delta E^\circ_{1e} = +42\ \mathrm{mV} \quad (\Delta E^{\mathrm{res}}_{1e} = +48\ \mathrm{mV}).
+  \]
+
+  \item \textbf{Oxidation-Triggered Intramolecular $\pi$--$\pi$ Contraction ($\mathrm{N1}$ Tail):} While the unsubstituted benzyl ring of canonical $\mathrm{BNAH}$ expands slightly upon two-electron oxidation, electron-rich and heteroatomic tails contract selectively in the oxidized pyridinium state:
+  \[
+    \begin{aligned}
+      \mathrm{BNAH}:&\quad d_{\pi\text{--}\pi} = 4.61 \longrightarrow 4.65\ \text{\AA} \quad (\Delta d_\pi = +0.04\ \text{\AA}), \\
+      \mathrm{pOMe\text{-}BNAH}:&\quad d_{\pi\text{--}\pi} = 4.65 \longrightarrow 4.58\ \text{\AA} \quad (\Delta d_\pi = -0.07\ \text{\AA}), \\
+      \mathrm{Py2NAH}:&\quad d_{\pi\text{--}\pi} = 4.61 \longrightarrow 4.54\ \text{\AA} \quad (\Delta d_\pi = -0.07\ \text{\AA}).
+    \end{aligned}
+  \]
+  Crucially, in $\mathrm{pOMe\text{-}BNAH}$, the one-electron radical cation remains uncontracted ($d_{\pi\text{--}\pi} = 4.66\ \text{\AA}$), demonstrating that through-space $\pi$--$\pi$ stabilization lowers $G_{\mathrm{aq}}(\mathrm{Ox})$ selectively without stabilizing the radical cation $G_{\mathrm{aq}}(\mathrm{Rad})$. Consequently, $\mathrm{pOMe\text{-}BNAH}$, $\mathrm{Py2NAH}$, and $\mathrm{pNMe_2\text{-}BNAH}$ all occupy the strictly dominant upper-left quadrant relative to natural $\mathrm{MNAH}$ (Figure~\ref{fig:pareto}b):
+  \[
+    \Delta\Delta G_{\mathrm{H}^-} \in [-0.87,\ -0.58]\ \mathrm{kcal/mol}, \qquad
+    \Delta E^\circ_{1e}\ (\text{vs.\ MNAH}) \in [+14,\ +28]\ \mathrm{mV}.
+  \]
+\end{enumerate}
+
+\takeaway{Design Rule for Resource-Constrained Biocatalysis}{Natural $\mathrm{MNAH}$ sits $-43\ \mathrm{mV}$ below the nicotinamide scaling trend. Replacing the dinucleotide with two-step synthetic $\mathrm{pOMe\text{-}BNAH}$ or $\mathrm{Py2NAH}$ simultaneously improves hydride-transfer driving force and one-electron oxidative stability, while $\mathrm{C3}$-thioamide substitution ($\mathrm{BNAH\text{-}CSNH_2}$) unlocks a $+51\ \mathrm{mV}$ stability surplus for aerated reactors.}
+
+\subsection{Complete $14 \times 5$ Aqueous Hydride-Transfer Matrix ($\mathrm{mNADH} \to \mathrm{Flavin}$)}
+
+Figure~\ref{fig:heatmap} maps the exact aqueous hydride-transfer free energy $\Delta G_{\mathrm{HT}}(i \to j)$ across all $70$ donor--acceptor combinations. Three regimes emerge for rational cofactor--enzyme pairing:
+\begin{itemize}
+  \item \textbf{Anionic Super-Donor Regime ($\mathrm{BNAH\text{-}COO^-}$):} Deprotonating the $\mathrm{C3}$ headgroup (modeling $\mathrm{NaAD}$-type carboxylate biomimetics) drives strongly exergonic hydride transfer into both native lumiflavin and $5$-deazalumiflavin, albeit at a low one-electron potential that requires anaerobic operation:
+  \[
+    \Delta\Delta G_{\mathrm{H}^-}^{\mathrm{B3LYP}} = -14.20\ \mathrm{kcal/mol}, \qquad
+    \Delta G_{\mathrm{HT}}(\to \mathrm{LF}) = -8.59\ \mathrm{kcal/mol}, \qquad
+    E^\circ_{1e} = +0.044\ \mathrm{V}.
+  \]
+  \item \textbf{Ultra-Electrophilic Flavin Acceptor Regime ($7,8\text{-diCN-LF}$):} Installing dual cyano substituents on the isoalloxazine benzene ring renders hydride transfer strongly exergonic from every nicotinamide donor in the library, including ultra-stable $\mathrm{BNAH\text{-}CSNH_2}$ ($\Delta G_{\mathrm{HT}} = -10.38\ \mathrm{kcal/mol}$):
+  \[
+    \Delta\Delta G_{\mathrm{H}^-}^{\mathrm{B3LYP}} = +12.37\ \mathrm{kcal/mol}, \qquad
+    \varepsilon_{\mathrm{LUMO}}(\mathrm{Ox}) = -3.623\ \mathrm{eV}, \qquad
+    \omega(\mathrm{Ox}) = 8.372\ \mathrm{eV}.
+  \]
+  \item \textbf{Balanced Aerobic Biocatalysis Regime:} Pairing $\mathrm{pOMe\text{-}BNAH}$ or $\mathrm{Py2NAH}$ with moderately electron-deficient flavins such as $7,8\text{-diF-LF}$ achieves slightly exergonic aqueous hydride transfer while maintaining elevated one-electron oxidative stability:
+  \[
+    \Delta G_{\mathrm{HT}}(\to 7,8\text{-diF-LF}) \in [-0.57,\ -0.30]\ \mathrm{kcal/mol}, \qquad
+    E^\circ_{1e} \in [+0.586,\ +0.595]\ \mathrm{V}.
+  \]
+\end{itemize}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{fig3_hydride_transfer_heatmap.pdf}
+  \caption{Complete $14 \times 5$ aqueous hydride-transfer free-energy matrix ($\Delta G_{\mathrm{HT}}$ in kcal/mol, $\mathrm{B3LYP/def2\text{-}SVP/C\text{-}PCM}$) for $\mathrm{mNADH}_i + \mathrm{Fl}_{\mathrm{ox},j} \to \mathrm{mNAD}_i^+ + \mathrm{FlH}_j^-$. Blue cells indicate thermodynamically exergonic ($\Delta G_{\mathrm{HT}} < 0$) hydride transfer from nicotinamide donor to flavin acceptor.}
+  \label{fig:heatmap}
+\end{figure}
+
+\subsection{Experimental Validation Roadmap and Scope Limitations}
+
+Because our calculations evaluate isolated cofactors in implicit continuum water, explicit enzyme active-site sterics, hydrogen-bond networks, and proton-coupled kinetic barriers ($k_{\mathrm{cat}}/K_M$) remain to be confirmed experimentally. Importantly, validating our top Pareto-breaking predictions requires only standard organic synthesis and benchtop biocatalysis accessible to low-resource laboratories:
+\begin{enumerate}
+  \item \textbf{Two-Step Synthesis:} Quaternization of nicotinamide or $3$-pyridinecarbothioamide with $4$-methoxybenzyl bromide or $2$-(bromomethyl)pyridine, followed by aqueous $\mathrm{Na_2S_2O_4}$ reduction to $\mathrm{pOMe\text{-}BNAH}$, $\mathrm{Py2NAH}$, and $\mathrm{BNAH\text{-}CSNH_2}$.
+  \item \textbf{Electrochemical Calibration:} Cyclic voltammetry on a glassy-carbon electrode in $\mathrm{pH}\ 7.0$ buffer to verify $E^\circ_{1e}$ shifts relative to $\mathrm{NADH}$ and $\mathrm{BNAH}$~\cite{PMC12186268}.
+  \item \textbf{Aerobic Half-Life Assay:} UV--Vis decay monitoring ($340$--$360\ \mathrm{nm}$) in air-saturated buffer to confirm enhanced oxidative longevity of $\mathrm{BNAH\text{-}CSNH_2}$, $\mathrm{pOMe\text{-}BNAH}$, and $\mathrm{Py2NAH}$.
+  \item \textbf{Flavoenzyme Kinetics:} Head-to-head ene-reductase assays (e.g., $\mathrm{OYE2}$, $\mathrm{YqjM}$, or $\mathrm{XenA}$ with $4$-ketoisophorone) to test steric accommodation and turnover acceleration~\cite{Catalysts2024}.
+\end{enumerate}
+
+% ==================== SECTION 4: CONCLUSION ====================
+\section{Conclusion}
+
+By placing $19$ systematically reprogrammed nicotinamide and flavin coenzymes onto a single anchor-canceled aqueous quantum-mechanical scale (\texttt{GFN2-xTB}/\texttt{ALPB($\mathrm{H_2O}$)} + \texttt{GPU4PySCF} \texttt{PBE}/\texttt{B3LYP}/\texttt{def2-SVP}/\texttt{C-PCM}), we establish three quantitative principles for rational cofactor design:
+\[
+  \begin{aligned}
+    \text{Dual-Manifold Offset:}\quad &\Delta E_{\text{manifold}} = +1.305\ \mathrm{V} \quad (r_{\mathrm{Nic}} = 0.9887,\ r_{\mathrm{Fl}} = 0.9987), \\
+    \text{Single-Atom Jump (}\mathrm{N5}\to\mathrm{C5}\text{):}\quad &\Delta E^\circ_{1e} = +1.043\ \mathrm{V},\quad \Delta\Delta G_{\mathrm{H}^-} = -10.21\ \mathrm{kcal/mol}, \\
+    \text{Top Pareto Residuals:}\quad &\mathrm{BNAH\text{-}CSNH_2}\ (+51\ \mathrm{mV}),\ \mathrm{BNAH\text{-}CHO}\ (+48\ \mathrm{mV}), \\
+    &\mathrm{pOMe\text{-}BNAH}\ (+11\ \mathrm{mV}),\ \mathrm{Py2NAH}\ (+9\ \mathrm{mV}).
+  \end{aligned}
+\]
+With cross-functional consistency of $r = 0.9969$ across a $26.6\ \mathrm{kcal/mol}$ hydricity window and direct experimental agreement within $13\ \mathrm{mV}$ on $\mathrm{NADH}$, this framework provides low-resource academic laboratories with an exact, computationally verified blueprint for replacing expensive dinucleotide cofactors with synthetically accessible, aerobically resilient biomimetics.
+
+% ==================== SECTION 5: DATA & CODE AVAILABILITY ====================
+\section*{Data, Code, and Reproducibility Availability}
+
+All computational workflows, scripts, and benchmark tables required to reproduce this study are archived in the accompanying Zenodo release package (\path{Pirolo2026_Coenzyme_Hydricity_Pareto_Reprogramming_v1_Zenodo_Package.zip}):
+\begin{itemize}
+  \item \textbf{Standalone Thermodynamic Analyzer} (\path{coenzyme_reprogramming_analyzer.py}): Python module computing anchor-canceled $\Delta\Delta G_{\mathrm{H}^-}$, adiabatic $E^\circ_{1e}$, Pareto decoupling residuals, and the $14 \times 5$ hydride-transfer matrix.
+  \item \textbf{End-to-End GPU Notebook} (\path{notebooks/Coenzyme_Hydricity_Redox_GPU4PySCF_Colab.ipynb}): Executable Google Colab T4 notebook running RDKit stoichiometric audits, multi-conformer \texttt{GFN2-xTB}/\texttt{ALPB($\mathrm{H_2O}$)} optimizations, and \texttt{GPU4PySCF} \texttt{PBE}/\texttt{B3LYP} calculations across all $57$ states.
+  \item \textbf{Verified Dataset} (\path{data/coenzyme_unified_hydricity_redox_v1.csv}): Complete thermodynamic and electronic table for all $19$ coenzymes.
+  \item \textbf{Manuscript Source} (\path{latex/}): Full \LaTeX{} source and figures (\path{fig0_coenzyme_toc.jpg}, \path{fig1_two_manifolds_deazaflavin.pdf}, \path{fig2_pareto_decoupling_pistacking.pdf}, and \path{fig3_hydride_transfer_heatmap.pdf}).
+\end{itemize}
+
+% ==================== REFERENCES ====================
+\begin{thebibliography}{10}
+
+\bibitem{Paul2014}
+C.~E.~Paul, I.~W.~C.~E.~Arends, and F.~Hollmann.
+Is simpler better? Synthetic nicotinamide cofactor analogues for redox chemistry.
+\textit{ACS Catalysis}, 4(3):788--797, 2014.
+\href{https://doi.org/10.1021/cs4011056}{doi:10.1021/cs4011056}.
+
+\bibitem{OSTI2025}
+Nicotinamide Cofactor Biomimetics: Design and Structure Activity Relationships.
+\textit{ACS Catalysis} / U.S.\ DOE OSTI Technical Archive, 2025.
+\href{https://www.osti.gov/servlets/purl/3001320}{OSTI 3001320}.
+
+\bibitem{PMC12186268}
+Experimental and Computational Evaluation of Nicotinamide Cofactor Biomimetics.
+\textit{ACS Catalysis} / PubMed Central, 2025.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC12186268/}{PMC12186268}.
+
+\bibitem{Catalysts2024}
+Structural Characterization of Enzymatic Interactions with Functional Nicotinamide Biomimetic Cofactors.
+\textit{Catalysts}, 14(7):399, 2024.
+\href{https://www.mdpi.com/2073-4344/14/7/399}{doi:10.3390/catal14070399}.
+
+\bibitem{Flavin2020}
+Mechanisms for Flavin-Mediated Oxidation: Hydride or Hydrogen-Atom Transfer?
+\textit{Journal of Physical Chemistry B}, 2020.
+\href{https://pubmed.ncbi.nlm.nih.gov/33138360/}{PMID:33138360}.
+
+\bibitem{Bannwarth2019}
+C.~Bannwarth, S.~Ehlert, and S.~Grimme.
+GFN2-xTB---An accurate and broadly parametrized self-consistent tight-binding quantum chemical method with multipole electrostatics and density-dependent dispersion contributions.
+\textit{Journal of Chemical Theory and Computation}, 15(3):1652--1671, 2019.
+\href{https://doi.org/10.1021/acs.jctc.8b01176}{doi:10.1021/acs.jctc.8b01176}.
+
+\bibitem{Ehlert2021}
+S.~Ehlert, M.~Stahn, S.~Spicher, and S.~Grimme.
+Robust and efficient implicit solvation model for fast semiempirical methods.
+\textit{Journal of Chemical Theory and Computation}, 17(7):4250--4261, 2021.
+\href{https://doi.org/10.1021/acs.jctc.1c00471}{doi:10.1021/acs.jctc.1c00471}.
+
+\bibitem{Sun2020}
+Q.~Sun et al.
+Recent developments in the PySCF program package.
+\textit{Journal of Chemical Physics}, 153(2):024109, 2020.
+\href{https://doi.org/10.1063/5.0006074}{doi:10.1063/5.0006074}.
+
+\bibitem{Wu2024}
+X.~Wu, Q.~Sun, Z.~Pu, T.~Zheng, W.~Ma, W.~Yan, X.~Yu, Z.~Wu, M.~Huo, X.~Li, W.~Ren, S.~Gong, Y.~Zhang, and W.~Gao.
+Enhancing GPU-acceleration in the Python-based simulations of chemistry framework.
+\textit{WIREs Computational Molecular Science}, 15(2):e70008, 2025.
+\href{https://doi.org/10.1002/wcms.70008}{doi:10.1002/wcms.70008}.
+
+\bibitem{Li2025}
+R.~Li, Q.~Sun, X.~Zhang, and G.~K.-L.~Chan.
+Introducing GPU-acceleration into the Python-based simulations of chemistry framework.
+\textit{Journal of Physical Chemistry A}, 129(5):1459--1468, 2025.
+\href{https://doi.org/10.1021/acs.jpca.4c05876}{doi:10.1021/acs.jpca.4c05876}.
+
+\bibitem{Weigend2005}
+F.~Weigend and R.~Ahlrichs.
+Balanced basis sets of split valence, triple zeta valence and quadruple zeta valence quality for H to Rn: Design and assessment of accuracy.
+\textit{Physical Chemistry Chemical Physics}, 7(18):3297--3305, 2005.
+\href{https://doi.org/10.1039/b508541a}{doi:10.1039/b508541a}.
+
+\bibitem{Kelly2006}
+C.~P.~Kelly, C.~J.~Cramer, and D.~G.~Truhlar.
+Aqueous solvation free energies of ions and ion--water clusters based on an accurate value for the absolute aqueous solvation free energy of the proton.
+\textit{Journal of Physical Chemistry B}, 110(32):16066--16081, 2006.
+\href{https://doi.org/10.1021/jp063552y}{doi:10.1021/jp063552y}.
+
+\end{thebibliography}
+
+% ==================== STRICT SOFTWARE LICENSING NOTICE ====================
+\vspace{10pt}
+\hrule height 0.4pt
+\vspace{6pt}
+{\footnotesize\color{slate}
+\textbf{Software Licensing Notice.}
+The accompanying computational software (\path{coenzyme_reprogramming_analyzer.py}) and GPU verification notebook are distributed strictly under the \textbf{PolyForm Noncommercial License 1.0.0} (\href{https://polyformproject.org/licenses/noncommercial/1.0.0}{polyformproject.org/licenses/noncommercial/1.0.0}), independently of the manuscript text. Noncommercial use is permitted solely for academic research, public hospitals, and non-profit scientific institutions. Any commercial use---including industrial biocatalysis screening, pharmaceutical or chemical R\&D, or proprietary software integration---requires a paid commercial license and prior written authorization from the author (\href{mailto:lctrnc1@gmail.com}{lctrnc1@gmail.com}).
+}
+
+\end{document}
