@@ -1,0 +1,20 @@
+id,series,label,ddG_H_B3LYP_kcal,ddG_H_PBE_kcal,E1e_B3LYP_V,E1e_PBE_V,HOMO_Red_B3_eV,LUMO_Ox_B3_eV,Omega_Ox_B3_eV,d_pi_Red_A,d_pi_Ox_A,dG_HT_to_LF_B3_kcal,dG_HT_to_LF_PBE_kcal,E1e_residual_nic_mV
+MNAH,B_N1_Tail,"MNAH (NADH Anchor, N1-Me)",0.0,0.0,0.567,0.461,-5.059,-2.671,5.346,,,5.61,5.92,-42.8
+EtNAH,B_N1_Tail,EtNAH (N1-Ethyl),-1.36,-1.25,0.537,0.432,-5.067,-2.651,5.308,,,4.25,4.67,-17.9
+BNAH,AB_Anchor,"BNAH (Canonical N1-Bn, C3-CONH2)",-0.72,-0.53,0.576,0.47,-5.135,-2.713,5.467,4.61,4.65,4.89,5.39,-4.7
+pOMe_BNAH,B_N1_Tail,p-OMe-BNAH (e-rich pi-stack),-0.85,-0.81,0.586,0.463,-5.107,-2.69,5.568,4.65,4.58,4.76,5.11,10.5
+pCF3_BNAH,B_N1_Tail,p-CF3-BNAH (e-poor pi-stack),0.25,0.34,0.579,0.47,-5.178,-2.751,5.52,4.61,4.61,5.86,6.26,-40.9
+pNMe2_BNAH,B_N1_Tail,p-NMe2-BNAH (strong CT donor),-0.87,-0.93,0.581,0.313,-5.007,-2.648,5.894,4.65,4.62,4.74,4.99,6.3
+Py2NAH,B_N1_Tail,Py2NAH (N1-2-pyridylmethyl),-0.58,-1.17,0.595,0.453,-5.177,-2.566,5.136,4.61,4.54,5.03,4.75,8.6
+BNAH_CSNH2,A_C3_Head,BNAH-CSNH2 (Thioamide),1.99,2.17,0.741,0.577,-5.135,-2.798,5.907,4.62,4.61,7.6,8.09,50.8
+BNAH_CN,A_C3_Head,BNAH-CN (Nitrile),6.59,7.32,0.84,0.747,-5.362,-3.005,6.178,4.63,4.63,12.2,13.24,-36.0
+BNAH_CHO,A_C3_Head,BNAH-CHO (Aldehyde),5.56,7.08,0.882,0.819,-5.403,-2.996,6.158,4.67,4.62,11.17,13.0,47.6
+BNAH_COCH3,A_C3_Head,BNAH-COCH3 (Acetyl),0.45,1.64,0.652,0.58,-5.223,-2.873,5.845,4.64,4.62,6.06,7.56,24.0
+BNAH_COOCH3,A_C3_Head,BNAH-COOCH3 (Methyl Ester),1.22,1.89,0.653,0.559,-5.243,-2.826,5.731,4.64,4.62,6.83,7.81,-6.1
+BNAH_CF3,A_C3_Head,BNAH-CF3 (Trifluoromethyl),2.51,2.38,0.704,0.588,-5.288,-2.859,5.81,4.64,4.62,8.12,8.3,-7.2
+BNAH_COO,A_C3_Head,BNAH-COO- (Carboxylate / NaAD-like),-14.2,-14.41,0.044,-0.111,-4.674,-2.269,4.562,4.6,4.65,-8.59,-8.49,7.8
+LF,C_Flavin,Lumiflavin (FMN/FAD Anchor),-5.61,-5.92,-0.897,-0.987,-3.848,-2.975,6.441,,,0.0,0.0,-1280.2
+LF_diF,C_Flavin,"7,8-diF-Lumiflavin",-0.28,-0.97,-0.702,-0.804,-3.927,-3.177,6.98,,,5.33,4.95,-1300.5
+LF_diOMe,C_Flavin,"7,8-diOMe-Lumiflavin",-9.8,-11.18,-0.993,-1.114,-3.746,-2.837,6.188,,,-4.19,-5.26,-1206.9
+LF_diCN,C_Flavin,"7,8-diCN-Lumiflavin",12.37,14.3,-0.294,-0.319,-4.27,-3.623,8.372,,,17.98,20.22,-1403.5
+dLF_5,C_Flavin,5-Deazalumiflavin (N5->C5),-10.21,-11.12,0.146,-0.034,-4.74,-2.46,5.012,,,-4.6,-5.2,-51.3
